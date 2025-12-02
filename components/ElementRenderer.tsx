@@ -5,6 +5,7 @@ import { QCMRenderer } from './QCMRenderer';
 import { Sparkles, MousePointer2, Play, Pause, RotateCcw, Volume2, AlertCircle, Video, Lock, Image as ImageIcon, RefreshCw, Loader2 } from 'lucide-react';
 import { STLViewer } from './STLViewer';
 import { ConnectDotsRenderer } from './ConnectDotsRenderer';
+import { DEFAULT_THEME_ID } from '../constants';
 
 interface ElementRendererProps {
   element: PageElement;
@@ -20,6 +21,7 @@ interface ElementRendererProps {
   extraData?: any;
   onNavigate?: (pageId: string) => void;
   settings?: AppSettings;
+  themeId?: string;
 }
 
 export const ElementRenderer: React.FC<ElementRendererProps> = ({ 
@@ -35,7 +37,8 @@ export const ElementRenderer: React.FC<ElementRendererProps> = ({
   labelPrefix,
   extraData,
   onNavigate,
-  settings
+  settings,
+  themeId = DEFAULT_THEME_ID
 }) => {
   const commonStyle = {
     borderRadius: `${element.style?.borderRadius || 0}px`,
@@ -542,7 +545,7 @@ export const ElementRenderer: React.FC<ElementRendererProps> = ({
             inner = (
                 <>
                     <div className="w-full h-full overflow-hidden flex flex-col" style={{ ...commonStyle, backgroundColor: style.backgroundColor || '#fff' }} onMouseDown={(e) => { if (isInteracting) e.stopPropagation(); }}>
-                        <QCMRenderer jsonContent={element.content} isPrint={isPrint} />
+                        <QCMRenderer jsonContent={element.content} isPrint={isPrint} themeId={themeId} />
                     </div>
                     {renderInteractiveOverlay()}
                 </>

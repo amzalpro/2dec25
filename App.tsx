@@ -1,3 +1,7 @@
+// ============================================
+// EDUBOOK PRO - Main Application Component
+// Professional Educational Content Editor
+// ============================================
 
 import React, { useState, useRef, useCallback, useEffect, useMemo } from 'react';
 import { Toolbar } from './components/Toolbar';
@@ -11,62 +15,41 @@ import { GoogleDriveModal } from './components/GoogleDriveModal';
 import { DataModal } from './components/DataModal';
 import { LoadProjectModal } from './components/LoadProjectModal';
 import { TextbookGeneratorModal } from './components/TextbookGeneratorModal';
+import { ThemeSelector } from './components/ThemeSelector';
+import { Header } from './components/Header';
+import { StatusBar } from './components/StatusBar';
 import { PageElement, ElementType, Page, PageType, AppSettings, ElementStyle, Project, DataSource, AlignmentGuide } from './types';
 import { ElementRenderer } from './components/ElementRenderer';
 import { v4 as uuidv4 } from 'uuid';
 import { generateFlipbookHtml } from './services/exportService';
-import { Copy, Trash2, Layers, Lock, Unlock, ArrowUp, ArrowDown } from 'lucide-react';
+import { Copy, Trash2, Layers, Lock, Unlock, ArrowUp, ArrowDown, CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
 import { 
     generateEducationalImage, generateEducationalSvg, generateQCM, generate3DModel, 
     generateTimeline, generateMindMap, generateConnectDots, generateFillInTheBlanks, 
     generateMatchingExercise, generateFlashcards, generateTrueFalse, generateMiniApp, 
     generateSpeech, analyzeAndImproveText, generateEducationalText 
 } from './services/geminiService';
+import { 
+    APP_NAME, APP_VERSION, A4_WIDTH_PX, A4_HEIGHT_PX, GRID_SIZE, 
+    SNAP_THRESHOLD, MAX_TOC_ITEMS, MAX_HISTORY, ELEMENT_SIZES,
+    DEFAULT_TEMPLATES as TEMPLATES, COLORS, DEFAULT_THEME_ID 
+} from './constants';
 
-const A4_WIDTH_PX = 794; 
-const A4_HEIGHT_PX = 1123;
-const GRID_SIZE = 10; // Finer grid for pro feel
-const SNAP_THRESHOLD = 5;
-const MAX_TOC_ITEMS = 22;
-
-const DEFAULT_TEMPLATES = {
-    [ElementType.SEQUENCE_TITLE]: `<div style="width: 100%; height: 100%; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: start; padding-top: 16px;">
-    <svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position: absolute; inset: 0; width: 100%; height: 100%;">
-        <path d="M0 0 L100 0 L100 85 Q50 100 0 85 Z" fill="{{backgroundColor}}" />
-    </svg>
-    <div style="position: relative; z-index: 10; padding: 0 40px; display: flex; flex-direction: column; align-items: center; text-align: center; width: 100%;">
-        <span style="font-size: 10px; opacity: 0.8; font-family: monospace; text-transform: uppercase; letter-spacing: 0.2em; margin-bottom: 4px; color: {{color}};">Module Éducatif</span>
-        <h1 style="font-size: 30px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.05em; margin: 0; color: {{color}}; font-family: {{fontFamily}};">{{content}}</h1>
-    </div>
-</div>`,
-    [ElementType.PART_TITLE]: `<div style="width: 100%; height: 100%; display: flex; align-items: center; padding-left: 24px; position: relative; overflow: hidden; background-color: {{backgroundColor}}; border-left: 4px solid {{borderColor}};">
-    <div style="position: absolute; inset: 0; background: linear-gradient(to right, #ffffff, transparent); opacity: 0.5;"></div>
-    <h2 style="font-size: 20px; font-weight: bold; text-transform: uppercase; font-family: {{fontFamily}}; margin: 0; position: relative; z-index: 10; color: {{color}};">
-        {{content}}
-    </h2>
-    <div style="position: absolute; bottom: 0; left: 0; width: 100%; height: 1px; background-color: #e2e8f0;"></div>
-</div>`,
-    [ElementType.H3_TITLE]: `<div style="width: 100%; height: 100%; display: flex; align-items: flex-end; padding-bottom: 8px; border-bottom: 2px solid #e2e8f0;">
-    <h3 style="font-size: 18px; font-weight: bold; margin: 0; color: {{color}}; font-family: {{fontFamily}};">
-        {{content}}
-    </h3>
-</div>`
-};
-
+// Default Application Settings
 const DEFAULT_SETTINGS: AppSettings = {
     defaultPage: {
         backgroundColor: '#ffffff',
         background: 'none'
     },
     elementDefaults: {
-        [ElementType.TEXT]: { fontSize: 16, color: '#000000', fontFamily: 'Inter', backgroundColor: 'transparent' },
-        [ElementType.SHAPE]: { backgroundColor: '#cbd5e1', borderWidth: 0, borderRadius: 0 },
-        [ElementType.SECTION]: { borderRadius: 12, borderWidth: 2, borderColor: '#cbd5e1', backgroundColor: 'transparent' },
-        [ElementType.AUDIO]: { backgroundColor: '#ffffff', borderRadius: 12, borderWidth: 1, borderColor: '#e2e8f0', boxShadow: '0 1px 3px 0 rgb(0 0 0 / 0.1)' },
-        [ElementType.SEQUENCE_TITLE]: { color: '#ffffff', backgroundColor: '#4f46e5', fontFamily: 'Inter' },
-        [ElementType.PART_TITLE]: { color: '#1e293b', backgroundColor: '#f8fafc', borderColor: '#4f46e5', fontFamily: 'Inter' },
-        [ElementType.H3_TITLE]: { color: '#334155', fontFamily: 'Inter', fontSize: 18, fontWeight: 'bold' },
-        [ElementType.H4_TITLE]: { color: '#475569', fontFamily: 'Inter', fontSize: 16, fontWeight: 'bold' },
+        [ElementType.TEXT]: { fontSize: 16, color: COLORS.neutral[800], fontFamily: 'Inter', backgroundColor: 'transparent' },
+        [ElementType.SHAPE]: { backgroundColor: COLORS.neutral[300], borderWidth: 0, borderRadius: 8 },
+        [ElementType.SECTION]: { borderRadius: 12, borderWidth: 2, borderColor: COLORS.neutral[300], backgroundColor: 'transparent' },
+        [ElementType.AUDIO]: { backgroundColor: '#ffffff', borderRadius: 12, borderWidth: 1, borderColor: COLORS.neutral[200], boxShadow: '0 1px 3px 0 rgb(0 0 0 / 0.1)' },
+        [ElementType.SEQUENCE_TITLE]: { color: '#ffffff', backgroundColor: COLORS.primary[600], fontFamily: 'Inter' },
+        [ElementType.PART_TITLE]: { color: COLORS.neutral[800], backgroundColor: COLORS.neutral[50], borderColor: COLORS.primary[600], fontFamily: 'Inter' },
+        [ElementType.H3_TITLE]: { color: COLORS.neutral[700], fontFamily: 'Inter', fontSize: 18, fontWeight: 'bold' },
+        [ElementType.H4_TITLE]: { color: COLORS.neutral[600], fontFamily: 'Inter', fontSize: 16, fontWeight: 'bold' },
         [ElementType.TOC]: { backgroundColor: '#ffffff' },
         [ElementType.QCM]: { backgroundColor: 'transparent' },
         [ElementType.TRUE_FALSE]: { backgroundColor: 'transparent' },
@@ -74,26 +57,62 @@ const DEFAULT_SETTINGS: AppSettings = {
         [ElementType.MATCHING]: { backgroundColor: 'transparent' },
         [ElementType.FLASHCARDS]: { backgroundColor: 'transparent' },
         [ElementType.TIMELINE]: { backgroundColor: 'transparent' },
-        [ElementType.MIND_MAP]: { backgroundColor: 'transparent', borderWidth: 1, borderColor: '#e2e8f0', borderRadius: 12 },
+        [ElementType.MIND_MAP]: { backgroundColor: 'transparent', borderWidth: 1, borderColor: COLORS.neutral[200], borderRadius: 12 },
         [ElementType.THREED_MODEL]: { backgroundColor: 'transparent', borderRadius: 12 },
         [ElementType.CONNECT_DOTS]: { backgroundColor: 'transparent' },
         [ElementType.HTML]: { backgroundColor: 'transparent' },
         [ElementType.SVG]: { backgroundColor: 'transparent' }
     },
-    customTemplates: DEFAULT_TEMPLATES
+    customTemplates: TEMPLATES,
+    preferences: {
+        autoSave: true,
+        autoSaveInterval: 30000,
+        showGrid: false,
+        snapToGrid: true,
+        showGuides: true,
+        theme: 'light',
+        language: 'fr',
+        defaultLevel: 'Collège (6ème-3ème)',
+        defaultSubject: 'other'
+    }
 };
 
-const Toast: React.FC<{ message: string, type?: 'success' | 'error' | 'info', onClose: () => void }> = ({ message, type = 'info', onClose }) => {
+// Enhanced Toast Component
+const Toast: React.FC<{ 
+    message: string; 
+    type?: 'success' | 'error' | 'info' | 'warning'; 
+    onClose: () => void;
+    action?: { label: string; onClick: () => void };
+}> = ({ message, type = 'info', onClose, action }) => {
     useEffect(() => {
-        const timer = setTimeout(onClose, 3000);
+        const timer = setTimeout(onClose, 4000);
         return () => clearTimeout(timer);
     }, [onClose]);
 
-    const bg = type === 'success' ? 'bg-green-600' : type === 'error' ? 'bg-red-600' : 'bg-slate-800';
+    const configs = {
+        success: { bg: 'bg-emerald-600', icon: <CheckCircle2 size={18} /> },
+        error: { bg: 'bg-red-600', icon: <AlertCircle size={18} /> },
+        warning: { bg: 'bg-amber-500', icon: <AlertCircle size={18} /> },
+        info: { bg: 'bg-slate-800', icon: <Info size={18} /> }
+    };
+
+    const config = configs[type];
 
     return (
-        <div className={`fixed bottom-12 right-4 ${bg} text-white px-4 py-2 rounded-lg shadow-lg z-[100] text-sm animate-in slide-in-from-bottom-5 fade-in duration-300 flex items-center gap-2`}>
-            {message}
+        <div className={`fixed bottom-12 right-4 ${config.bg} text-white px-4 py-3 rounded-xl shadow-2xl z-[100] text-sm toast-enter flex items-center gap-3 max-w-md`}>
+            <span className="flex-shrink-0">{config.icon}</span>
+            <span className="flex-1">{message}</span>
+            {action && (
+                <button 
+                    onClick={action.onClick}
+                    className="px-3 py-1 bg-white/20 hover:bg-white/30 rounded-lg font-medium transition-colors"
+                >
+                    {action.label}
+                </button>
+            )}
+            <button onClick={onClose} className="flex-shrink-0 hover:bg-white/20 rounded p-1 transition-colors">
+                <X size={16} />
+            </button>
         </div>
     );
 };
@@ -195,6 +214,18 @@ const App: React.FC = () => {
   const [isDataModalOpen, setIsDataModalOpen] = useState(false);
   const [isLoadProjectModalOpen, setIsLoadProjectModalOpen] = useState(false);
   const [isTextbookModalOpen, setIsTextbookModalOpen] = useState(false);
+  const [isThemeSelectorOpen, setIsThemeSelectorOpen] = useState(false);
+  
+  // Design Theme state
+  const [currentThemeId, setCurrentThemeId] = useState<string>(() => {
+    const saved = localStorage.getItem('edubook_theme');
+    return saved || DEFAULT_THEME_ID;
+  });
+
+  // Save theme to localStorage
+  useEffect(() => {
+    localStorage.setItem('edubook_theme', currentThemeId);
+  }, [currentThemeId]);
   
   // UI Interaction state
   const [toast, setToast] = useState<{msg: string, type: 'success' | 'error' | 'info'} | null>(null);
@@ -749,7 +780,6 @@ const App: React.FC = () => {
 
     // Dimensions logic duplicated from addElement (simplified)
     if (elementType === ElementType.TEXT) { width = 300; height = 100; }
-    else if (elementType === ElementType.SECTION) { width = 400; height = 300; }
     else if (elementType === ElementType.QCM) { width = 400; height = 350; }
     else if (elementType === ElementType.VIDEO) { width = 400; height = 225; }
     else if (elementType === ElementType.CONNECT_DOTS) { width = 400; height = 400; }
@@ -1279,6 +1309,20 @@ const App: React.FC = () => {
          hasSelection={selectedIds.size > 0}
       />
 
+      {/* Professional Header */}
+      <Header 
+        projectName="Mon Manuel Scolaire"
+        onSave={handleSaveProject}
+        onOpen={() => setIsLoadProjectModalOpen(true)}
+        onPrint={handlePrint}
+        onPreview={() => setIsPreviewModalOpen(true)}
+        onSettings={() => setIsSettingsModalOpen(true)}
+        canUndo={historyIndex > 0}
+        canRedo={historyIndex < history.length - 1}
+        onUndo={handleUndo}
+        onRedo={handleRedo}
+      />
+
       <Toolbar 
         onAddElement={addElement} 
         onOpenAI={() => setIsAIModalOpen(true)}
@@ -1296,16 +1340,21 @@ const App: React.FC = () => {
         onExportPDF={handleExportPDF}
         onOpenData={() => setIsDataModalOpen(true)} 
         onOpenTextbookGen={() => setIsTextbookModalOpen(true)}
+        onOpenThemes={() => setIsThemeSelectorOpen(true)}
         showGrid={showGrid}
         onToggleGrid={() => setShowGrid(!showGrid)}
         canUndo={historyIndex > 0}
         canRedo={historyIndex < history.length - 1}
         onUndo={handleUndo}
         onRedo={handleRedo}
-        onDelete={() => selectedIds.forEach(id => deleteElement(id))}
+        onDelete={handleDelete}
         onCopy={handleCopy}
+        onPaste={handlePaste}
+        onLock={() => handleLock(true)}
+        onUnlock={() => handleLock(false)}
         selectionCount={selectedIds.size}
         onAlign={handleAlign}
+        onLayer={handleLayer}
       />
 
       <div className="flex-1 flex overflow-hidden relative">
@@ -1402,7 +1451,7 @@ const App: React.FC = () => {
               </div>
           </div>
 
-          <div className="w-80 bg-white border-l border-slate-200 h-full z-20 flex-shrink-0">
+          <div className="w-80 bg-white border-l border-slate-200 h-full z-20 flex-shrink-0 overflow-y-auto">
              <PropertiesPanel 
                 elements={currentElements.filter(el => selectedIds.has(el.id))} 
                 currentPage={currentPage}
@@ -1415,23 +1464,17 @@ const App: React.FC = () => {
           </div>
       </div>
 
-      <footer className="h-10 bg-slate-900 text-slate-400 text-xs flex items-center justify-between px-4 z-50 flex-shrink-0 border-t border-slate-800">
-          <div className="flex items-center gap-3">
-              <span className="text-white font-bold tracking-tight">Editeur Manuel Scolaire Pro</span>
-              <span className="bg-indigo-600 text-white px-1.5 py-0.5 rounded text-[10px] font-bold">v2.1</span>
-          </div>
-          <div className="flex items-center gap-2 bg-slate-800 rounded px-2 py-1">
-              <button onClick={() => setZoomLevel(Math.max(0.25, zoomLevel - 0.1))} className="text-white hover:text-indigo-400 font-bold px-2">-</button>
-              <span className="min-w-[40px] text-center font-mono text-white">{Math.round(zoomLevel * 100)}%</span>
-              <button onClick={() => setZoomLevel(Math.min(2, zoomLevel + 0.1))} className="text-white hover:text-indigo-400 font-bold px-2">+</button>
-              <button onClick={() => setZoomLevel(1)} className="text-[10px] text-slate-500 hover:text-white ml-2 border-l border-slate-700 pl-2">Reset</button>
-          </div>
-          <div className="flex items-center gap-4">
-               <span>{(pages || []).length} page(s)</span>
-               <span className="opacity-50">|</span>
-               <span>A4 Portrait (794 x 1123 px)</span>
-          </div>
-      </footer>
+      {/* Professional Status Bar */}
+      <StatusBar 
+        zoomLevel={zoomLevel}
+        onZoomChange={setZoomLevel}
+        currentPage={(pages || []).findIndex(p => p.id === currentPageId) + 1}
+        totalPages={(pages || []).length}
+        selectedCount={selectedIds.size}
+        status={isPrinting ? 'loading' : 'ready'}
+        showGrid={showGrid}
+        onToggleGrid={() => setShowGrid(!showGrid)}
+      />
 
       {(isPrinting || isNativePrinting) && (
           <div className="print-only" ref={printContainerRef} style={{ display: 'block', position: 'absolute', top: 0, left: 0, zIndex: -50, width: '210mm' }}>
@@ -1530,6 +1573,13 @@ const App: React.FC = () => {
           onClose={() => setIsTextbookModalOpen(false)}
           onProjectGenerated={handleProjectGenerated}
           currentProject={{ id: "temp", name: "Current Project", version: "1.0.0", pages: pages || [], updatedAt: Date.now(), dataSources: dataSources }} // Pass current project with version
+      />
+
+      <ThemeSelector
+          isOpen={isThemeSelectorOpen}
+          onClose={() => setIsThemeSelectorOpen(false)}
+          currentThemeId={currentThemeId}
+          onSelectTheme={setCurrentThemeId}
       />
 
       <PreviewModal isOpen={isPreviewModalOpen} onClose={() => setIsPreviewModalOpen(false)} projectData={{ id: uuidv4(), name: "Aperçu", version: "1.0.0", pages: pages || [], updatedAt: Date.now(), dataSources }} />

@@ -4,30 +4,135 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Editeur Manuel Scolaire Pro</title>
+    <meta name="description" content="EduBook Pro - Éditeur professionnel de manuels scolaires interactifs avec Intelligence Artificielle" />
+    <meta name="keywords" content="éducation, manuel scolaire, IA, intelligence artificielle, Gemini, éditeur, interactif" />
+    <meta name="author" content="EduBook Team" />
+    <meta name="theme-color" content="#4f46e5" />
+    
+    <title>EduBook Pro | Éditeur de Manuels Scolaires IA</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%234f46e5'/><path d='M25 75V25h35c11 0 20 9 20 20s-9 20-20 20H40v10' stroke='white' stroke-width='8' fill='none' stroke-linecap='round' stroke-linejoin='round'/><circle cx='70' cy='70' r='15' fill='%2322c55e'/><path d='M65 70l4 4 8-8' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>" />
+    
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:wght@300;400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Merriweather:wght@300;400;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
     <style>
-      body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; }
-      .font-serif-text { font-family: 'Merriweather', serif; }
+      :root {
+        --primary-50: #eef2ff;
+        --primary-100: #e0e7ff;
+        --primary-500: #6366f1;
+        --primary-600: #4f46e5;
+        --primary-700: #4338ca;
+        --success-500: #22c55e;
+        --warning-500: #f59e0b;
+        --error-500: #ef4444;
+        --neutral-50: #f8fafc;
+        --neutral-100: #f1f5f9;
+        --neutral-200: #e2e8f0;
+        --neutral-300: #cbd5e1;
+        --neutral-400: #94a3b8;
+        --neutral-500: #64748b;
+        --neutral-600: #475569;
+        --neutral-700: #334155;
+        --neutral-800: #1e293b;
+        --neutral-900: #0f172a;
+      }
       
-      /* A4 Screen Representation */
+      * {
+        scrollbar-width: thin;
+        scrollbar-color: var(--neutral-300) transparent;
+      }
+      
+      *::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      
+      *::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      
+      *::-webkit-scrollbar-thumb {
+        background-color: var(--neutral-300);
+        border-radius: 3px;
+      }
+      
+      *::-webkit-scrollbar-thumb:hover {
+        background-color: var(--neutral-400);
+      }
+      
+      body { 
+        font-family: 'Inter', system-ui, sans-serif; 
+        background-color: var(--neutral-100);
+        color: var(--neutral-800);
+        overflow: hidden;
+      }
+      
+      .font-serif-text { font-family: 'Merriweather', serif; }
+      .font-mono { font-family: 'JetBrains Mono', monospace; }
+      
+      /* Professional A4 Page Styling */
       .page-a4 {
         width: 210mm;
         height: 297mm;
         background: white;
-        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 
+                    0 2px 4px -1px rgba(0, 0, 0, 0.06),
+                    0 20px 25px -5px rgba(0, 0, 0, 0.1);
         margin: 0 auto;
         position: relative;
-        overflow: hidden; 
+        overflow: hidden;
+        transition: box-shadow 0.2s ease;
+      }
+      
+      .page-a4:hover {
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 
+                    0 2px 4px -1px rgba(0, 0, 0, 0.06),
+                    0 25px 50px -12px rgba(0, 0, 0, 0.15);
+      }
+      
+      .page-a4.selected {
+        box-shadow: 0 0 0 3px var(--primary-500),
+                    0 20px 25px -5px rgba(0, 0, 0, 0.1);
       }
 
       /* Grid Background Pattern */
       .bg-grid-pattern {
-        background-image: linear-gradient(#e2e8f0 1px, transparent 1px), linear-gradient(90deg, #e2e8f0 1px, transparent 1px);
+        background-image: linear-gradient(var(--neutral-200) 1px, transparent 1px), 
+                          linear-gradient(90deg, var(--neutral-200) 1px, transparent 1px);
         background-size: 20px 20px;
       }
+      
+      /* Hide scrollbar utility */
+      .scrollbar-hide {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+      .scrollbar-hide::-webkit-scrollbar {
+        display: none;
+      }
+
+      /* Animations */
+      @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+      
+      @keyframes slideUp {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      
+      @keyframes pulse-soft {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.7; }
+      }
+      
+      .animate-fadeIn { animation: fadeIn 0.3s ease-out; }
+      .animate-slideUp { animation: slideUp 0.3s ease-out; }
+      .animate-pulse-soft { animation: pulse-soft 2s ease-in-out infinite; }
 
       .print-only {
         display: none;
@@ -45,15 +150,13 @@
           margin: 0 !important;
           padding: 0 !important;
           background: white !important;
-          overflow: visible !important; /* Allow content to flow */
+          overflow: visible !important;
         }
 
-        /* Hide UI elements */
         .no-print, .fixed, header, aside {
           display: none !important;
         }
         
-        /* Show print container */
         .print-only {
           display: block !important;
           position: absolute;
@@ -63,9 +166,7 @@
           z-index: 9999 !important;
         }
 
-        /* Page styling for print */
         .page-a4-print {
-          /* Use strict pixel dimensions to match editor EXACTLY */
           width: 794px !important;
           height: 1123px !important;
           position: relative;
@@ -73,8 +174,8 @@
           background: white;
           margin: 0;
           padding: 0;
-          page-break-after: always; /* Legacy */
-          break-after: page; /* Modern */
+          page-break-after: always;
+          break-after: page;
           -webkit-print-color-adjust: exact;
           print-color-adjust: exact;
         }
@@ -84,17 +185,67 @@
           break-after: auto;
         }
 
-        /* Page Numbering for Print */
         .print-page-number {
           position: absolute;
           bottom: 10mm;
           right: 10mm;
           font-size: 12px;
-          color: #64748b;
+          color: var(--neutral-500);
           font-family: 'Inter', sans-serif;
         }
       }
+      
+      /* Toast Animations */
+      .toast-enter {
+        animation: toastEnter 0.3s ease-out forwards;
+      }
+      
+      @keyframes toastEnter {
+        from {
+          opacity: 0;
+          transform: translateY(100%) scale(0.9);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+      
+      /* Professional Focus States */
+      .focus-ring:focus {
+        outline: none;
+        box-shadow: 0 0 0 2px var(--primary-100), 0 0 0 4px var(--primary-500);
+      }
+      
+      /* Glass Effect */
+      .glass {
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+      }
+      
+      /* Selection Highlight */
+      .element-selected {
+        outline: 2px solid var(--primary-500);
+        outline-offset: 1px;
+      }
+      
+      /* Resize Handles */
+      .resize-handle {
+        position: absolute;
+        width: 10px;
+        height: 10px;
+        background: white;
+        border: 2px solid var(--primary-500);
+        border-radius: 2px;
+        z-index: 100;
+      }
+      
+      .resize-handle:hover {
+        background: var(--primary-500);
+      }
     </style>
+    
   <script type="importmap">
 {
   "imports": {

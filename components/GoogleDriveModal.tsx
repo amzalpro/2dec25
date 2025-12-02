@@ -147,7 +147,7 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({ isOpen, onCl
                         </div>
                         <p className="text-[10px] text-slate-500 mt-2 italic flex items-start gap-1">
                             <AlertCircle size={10} className="mt-0.5 flex-shrink-0" />
-                            Astuce: Clic droit sur le fichier > Partager > Copier le lien. Assurez-vous que l'accès est "Public" ou "Tous les utilisateurs".
+                            Astuce: Clic droit sur le fichier {'>'} Partager {'>'} Copier le lien. Assurez-vous que l'accès est "Public" ou "Tous les utilisateurs".
                         </p>
                     </div>
 
